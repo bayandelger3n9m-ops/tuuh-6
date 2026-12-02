@@ -1,4 +1,4 @@
--- Түүх 6: Supabase мэдээллийн сангийн схем (Амжилтын схем дээр суурилсан).
+-- Бяцхан археологич (6-р ангийн түүх): Supabase мэдээллийн сангийн схем (Амжилтын схем дээр суурилсан).
 -- Supabase → SQL Editor → энэ файлыг бүтнээр нь ажиллуулна. Дахин ажиллуулахад аюулгүй.
 -- Сурагч, багш нар утасны дугаар + нууц үгээр бүртгүүлж нэвтэрнэ
 -- (утасны дугаарыг <дугаар>@tuuh6.school гэсэн имэйл болгож хадгална).
@@ -185,4 +185,17 @@ begin
 end $$;
 
 revoke all on function teacher_reset_password(uuid, text) from public, anon;
+grant execute on function teacher_reset_password(uuid, text) to authenticated;
+
+-- 8. Нэвтэрсэн хэрэглэгчийн эрх (шинэ Supabase төсөл автоматаар өгдөггүй). migrations/2026-12-02b_erh.sql-тэй ижил.
+grant usage on schema public to authenticated;
+
+grant select, update on profiles to authenticated;                  -- профайл: өөрийнхөө, багш бүгдийг
+grant select, insert on attempts to authenticated;                  -- оролдлого: өөрийнхөө, багш бүгдийг харна
+grant select, insert, delete on custom_questions to authenticated;  -- нэмэх/устгах нь зөвхөн багш (RLS)
+grant select, insert, delete on assignments to authenticated;       -- нэмэх/устгах нь зөвхөн багш (RLS)
+
+grant execute on function is_teacher() to authenticated;            -- RLS дүрмүүд дотор ашиглагдана
+grant execute on function touch_login() to authenticated;
+grant execute on function promote_all_students() to authenticated;  -- дотроо багш мөн эсэхийг шалгана
 grant execute on function teacher_reset_password(uuid, text) to authenticated;

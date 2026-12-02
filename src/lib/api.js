@@ -2,10 +2,14 @@
 import { createClient } from '@supabase/supabase-js';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Supabase-ийн "Connect" цонх шинэ нэрийг (PUBLISHABLE_KEY) өгдөг тул хоёуланг нь хүлээн авна.
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const DEMO = !(URL_ && KEY);
 export const DEMO_TEACHER_CODE = 'BAGSH2026';
 
+// Утасны дугаарыг <дугаар>@tuuh6.school имэйл болгож Supabase Auth-д хадгална (Амжилтын адил).
+// Энэ домэйн бодитоор байхгүй тул Supabase → Authentication → Email → "Confirm email" заавал УНТРААЛТТАЙ байна:
+// асаалттай бол Supabase захидал илгээх гэж оролдоод 'Email address ... is invalid' алдаа өгнө.
 const EMAIL_DOMAIN = 'tuuh6.school';
 const toEmail = (username) => `${username.trim().toLowerCase()}@${EMAIL_DOMAIN}`;
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
@@ -305,6 +309,9 @@ const supa = {
     });
     if (error) {
       if (/already/i.test(error.message)) throw new Error('Энэ утасны дугаар бүртгэлтэй байна.');
+      // "Confirm email" асаалттай үед Supabase байхгүй домэйн рүү захидал илгээх гэж оролдоод татгалздаг.
+      if (/email address .* is invalid/i.test(error.message))
+        throw new Error('Бүртгэл түр ажиллахгүй байна. Сайтын админ Supabase дээр "Confirm email"-ийг унтраах шаардлагатай.');
       // Supabase триггерийн алдааг "Database error saving new user" гэж нууж буцаадаг.
       if (/teacher/i.test(error.message) || (f.role === 'teacher' && /database error/i.test(error.message)))
         throw new Error('Багшийн код буруу байна.');
