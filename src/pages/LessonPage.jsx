@@ -41,6 +41,7 @@ export default function LessonPage() {
   const best = bestByTopic(rows)[topic.id] || {};
   const games = topicGames(topic, custom);
   const card = cards[i];
+  const nextImg = cards[i + 1]?.img?.src;
   const topics = allTopics(topic.grade);
   const idx = topics.findIndex((t) => t.id === topic.id);
   const nextTopic = topics[idx + 1];
@@ -94,8 +95,20 @@ export default function LessonPage() {
 
       {!finished && card && (
         <section className="lesson-card card" style={{ '--chap': topic.color }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-live="polite">
-          <div className="lesson-emoji" aria-hidden="true">{card.emoji}</div>
-          <h2>{card.title}</h2>
+          {card.img ? (
+            <figure className="lesson-figure" key={card.img.src}>
+              <img src={card.img.src} alt={card.img.alt} loading="eager" decoding="async" />
+              <figcaption>
+                {card.img.alt}
+                {card.img.credit && (
+                  <> · <a href={card.img.href} target="_blank" rel="noopener noreferrer">{card.img.credit}</a></>
+                )}
+              </figcaption>
+            </figure>
+          ) : (
+            <div className="lesson-emoji" aria-hidden="true">{card.emoji}</div>
+          )}
+          <h2>{card.img && card.emoji ? `${card.emoji} ` : ''}{card.title}</h2>
           <p className="lead">{card.text}</p>
           <div className="dots" role="tablist" aria-label="Картууд">
             {cards.map((_, k) => (
@@ -114,6 +127,7 @@ export default function LessonPage() {
             )}
           </div>
           {err && <p className="error">{err}</p>}
+          {nextImg && <link rel="prefetch" as="image" href={nextImg} />}
         </section>
       )}
 

@@ -22,8 +22,13 @@ export function useMyAttempts() {
   return { rows, err, reload, setRows };
 }
 
+// Оролдлого хадгалагдахад цэс (🔁 Давтлага-ийн тоо) зэрэг бусад хэсэг шинэчлэгдэнэ.
+export const ATTEMPTS_EVENT = 'tuuh6:attempts';
+
 // Оролдлого хадгална. Багш урьдчилан харж байвал хадгалахгүй.
 export async function saveAttempt(user, row) {
   if (user.role === 'teacher') return { ...row, id: 'preview', created_at: new Date().toISOString(), preview: true };
-  return api.addAttempt(row);
+  const saved = await api.addAttempt(row);
+  window.dispatchEvent(new Event(ATTEMPTS_EVENT));
+  return saved;
 }

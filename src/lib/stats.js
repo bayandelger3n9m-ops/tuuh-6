@@ -24,7 +24,7 @@ export function openMistakes(attempts) {
   return [...last.values()].filter((d) => !d.correct).reverse();
 }
 
-export const KIND_LABEL = { lesson: 'Хичээл', mcq: 'Сонгох тест', match: 'Холбох', order: 'Дараалал' };
+export const KIND_LABEL = { lesson: 'Хичээл', mcq: 'Сонгох тест', match: 'Холбох', order: 'Дараалал', review: 'Давтлага', fix: 'Алдаа засах' };
 
 export function fmtDate(iso) {
   const d = new Date(iso);

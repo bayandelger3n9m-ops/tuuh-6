@@ -1,10 +1,12 @@
-import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate, NavLink, Link } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Routes, Route, Navigate, NavLink, Link, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
 import { DEMO } from './lib/api.js';
 import AuthPage, { NewPasswordPage } from './pages/AuthPage.jsx';
 import { classLabel } from './lib/sections.js';
 import { GRADES } from './content/index.js';
+import { ATTEMPTS_EVENT, useMyAttempts } from './lib/useAttempts.js';
+import { notebook, reviewDoneToday } from './lib/review.js';
 
 // Шинэ хувилбар байршуулсны дараа хуучин файл олдохгүй бол хуудсыг нэг удаа шинэчилнэ.
 const page = (load) =>
@@ -24,6 +26,7 @@ const LessonPage = page(() => import('./pages/LessonPage.jsx'));
 const PlayPage = page(() => import('./pages/PlayPage.jsx'));
 const ProgressPage = page(() => import('./pages/ProgressPage.jsx'));
 const TeacherPage = page(() => import('./pages/TeacherPage.jsx'));
+const ReviewPage = page(() => import('./pages/ReviewPage.jsx'));
 
 export const APP_NAME = 'Түүх 6';
 
@@ -53,6 +56,7 @@ function Shell() {
           ) : (
             <>
               <NavLink to="/" end>Хичээл</NavLink>
+              {active && <ReviewNavLink />}
               <NavLink to="/me">🏆 Миний амжилт</NavLink>
             </>
           )}
@@ -82,6 +86,7 @@ function Shell() {
               <>
                 <Route path="/" element={<StudentHome />} />
                 <Route path="/me" element={<ProgressPage />} />
+                {active && <Route path="/review" element={<ReviewPage />} />}
               </>
             )}
             <Route path="/topic/:topicId" element={<LessonPage />} />
@@ -92,6 +97,27 @@ function Shell() {
       </main>
     </div>
   );
+}
+
+// Цэсний "🔁 Давтлага": алдааны дэвтэрт хэдэн алдаа байгааг, эсвэл өнөөдрийн давтлага хүлээж буйг харуулна.
+function ReviewNavLink() {
+  const { user, questions } = useAuth();
+  const { rows, reload } = useMyAttempts();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    reload();
+  }, [pathname, reload]);
+  useEffect(() => {
+    window.addEventListener(ATTEMPTS_EVENT, reload);
+    return () => window.removeEventListener(ATTEMPTS_EVENT, reload);
+  }, [reload]);
+  let badge = null;
+  if (rows) {
+    const n = notebook(rows, user.grade, questions).length;
+    badge = n > 0 ? <span className="nav-count" title="Алдааны дэвтэрт үлдсэн алдаа">{n}</span>
+      : !reviewDoneToday(rows) ? <span className="nav-dot" title="Өнөөдрийн давтлага хүлээж байна" /> : null;
+  }
+  return <NavLink to="/review">🔁 Давтлага{badge}</NavLink>;
 }
 
 export default function App() {

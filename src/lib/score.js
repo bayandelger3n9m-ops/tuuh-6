@@ -8,6 +8,7 @@ export const PTS = {
   perfect: 20, // 100% авбал
   lesson: 20, // хичээлийн картуудыг дуусгавал (нэг удаа)
   assignment: 10, // багшийн өгсөн даалгавраар хийвэл
+  review: 20, // өдрийн давтлагыг дуусгавал (өдөрт нэг удаа)
 };
 
 export const POINT_RULES = [
@@ -16,6 +17,7 @@ export const POINT_RULES = [
   ['Тестэд 100% авбал', `+${PTS.perfect}`],
   ['Хичээлийн картуудыг дуусгавал', `+${PTS.lesson}`],
   ['Багшийн даалгаврыг хийвэл', `+${PTS.assignment}`],
+  ['Өдрийн давтлагыг дуусгавал', `+${PTS.review} (өдөрт нэг удаа)`],
   ['Нэг тестийг олон удаа өгвөл', 'хамгийн өндөр оноо нь тоологдоно'],
 ];
 
@@ -45,6 +47,8 @@ export const KIND = {
   mcq: { name: 'Сонгох тест', icon: '🎯' },
   match: { name: 'Холбох тоглоом', icon: '🔗' },
   order: { name: 'Он цагийн дараалал', icon: '⏳' },
+  review: { name: 'Өдрийн давтлага', icon: '🔁' },
+  fix: { name: 'Алдааны дэвтэр', icon: '📕' },
 };
 export const isGame = (r) => r.kind !== 'lesson';
 const pctOf = (r) => (r.total ? Math.round((r.score * 100) / r.total) : 0);

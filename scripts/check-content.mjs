@@ -1,9 +1,10 @@
 // Хичээлийн агуулгын бүтцийг шалгана: npm run check
+import { existsSync } from 'node:fs';
 import { grade6 } from '../src/content/grade6.js';
 
 const errors = [];
 const ids = new Set();
-let n = { topics: 0, cards: 0, mcq: 0, match: 0, order: 0 };
+let n = { topics: 0, cards: 0, img: 0, mcq: 0, match: 0, order: 0 };
 
 for (const c of grade6.chapters) {
   for (const t of c.topics) {
@@ -15,6 +16,13 @@ for (const c of grade6.chapters) {
     for (const [i, k] of (t.cards || []).entries()) {
       n.cards++;
       if (!k.title || !k.text) errors.push(`${at}: ${i + 1}-р картад гарчиг эсвэл текст алга`);
+      if (k.img) {
+        n.img++;
+        const w = `${at}: ${i + 1}-р картын зураг`;
+        if (!k.img.src?.startsWith('/') || !existsSync(new URL(`../public${k.img.src}`, import.meta.url))) errors.push(`${w}: public${k.img.src} файл алга`);
+        if (!k.img.alt) errors.push(`${w}: alt тайлбар алга`);
+        if (!k.img.credit) errors.push(`${w}: зохиогч/лиценз (credit) алга`);
+      }
     }
     for (const [i, q] of (t.questions || []).entries()) {
       n.mcq++;
@@ -41,7 +49,7 @@ for (const c of grade6.chapters) {
   }
 }
 
-console.log(`${n.topics} сэдэв · ${n.cards} карт · ${n.mcq} сонгох асуулт · ${n.match} холбох хос · ${n.order} дарааллын зүйл`);
+console.log(`${n.topics} сэдэв · ${n.cards} карт (${n.img} зурагтай) · ${n.mcq} сонгох асуулт · ${n.match} холбох хос · ${n.order} дарааллын зүйл`);
 if (errors.length) {
   console.error('\nАлдаа:\n- ' + errors.join('\n- '));
   process.exit(1);

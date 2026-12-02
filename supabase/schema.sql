@@ -91,11 +91,11 @@ begin
   update profiles set grade = 7 where role = 'student' and grade = 6;
 end $$;
 
--- 3. Оролдлого: хичээл уншсан (lesson), тоглоом тоглосон (mcq, match, order)
+-- 3. Оролдлого: хичээл уншсан (lesson), тоглоом тоглосон (mcq, match, order), давтлага (review), алдаа засах (fix)
 create table if not exists attempts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references profiles on delete cascade,
-  kind text not null check (kind in ('lesson', 'mcq', 'match', 'order')),
+  kind text not null,
   grade int not null,
   topic_id text,
   title text,
@@ -109,6 +109,11 @@ create table if not exists attempts (
   created_at timestamptz not null default now()
 );
 create index if not exists attempts_user on attempts (user_id, created_at);
+-- review = өдрийн давтлага, fix = алдааны дэвтэр (migrations/2026-12-02_davtlaga.sql)
+alter table attempts drop constraint if exists attempts_kind_check;
+alter table attempts add constraint attempts_kind_check
+  check (kind in ('lesson', 'mcq', 'match', 'order', 'review', 'fix'));
+create index if not exists attempts_user_kind on attempts (user_id, kind, created_at);
 alter table attempts enable row level security;
 drop policy if exists "attempt read" on attempts;
 drop policy if exists "attempt insert" on attempts;

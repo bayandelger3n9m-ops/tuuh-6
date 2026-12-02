@@ -11,6 +11,7 @@ import { Bars, Meter, Empty, TrendChart } from '../components/ui.jsx';
 import { CountRings, WeakTopics, WeeklyProgress } from '../components/StudentReport.jsx';
 import { assignmentFor } from '../lib/stats.js';
 import { SECTIONS, classLabel, sortSections } from '../lib/sections.js';
+import ActivityBoard from '../components/ActivityBoard.jsx';
 
 const avgPct = (rows) => (rows.length ? Math.round(rows.reduce((s, r) => s + pct(r.score, r.total), 0) / rows.length) : null);
 const isTest = (r) => r.kind !== 'lesson';
@@ -114,7 +115,7 @@ export default function TeacherPage() {
 
       <div className="toolbar">
         <div className="seg small">
-          {[['students', 'Сурагчид'], ['points', '🏆 Оноо, тэмдэг'], ['assign', 'Даалгавар'], ['questions', 'Асуулт нэмэх'], ['compare', 'Харьцуулалт']].map(([k, l]) => (
+          {[['students', 'Сурагчид'], ['activity', '📊 Идэвх (20%)'], ['points', '🏆 Оноо, тэмдэг'], ['assign', 'Даалгавар'], ['questions', 'Асуулт нэмэх'], ['compare', 'Харьцуулалт']].map(([k, l]) => (
             <button key={k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l}</button>
           ))}
         </div>
@@ -173,6 +174,8 @@ export default function TeacherPage() {
           {selected && <StudentDetail s={selected} rows={byUser[selected.id] || []} onClose={() => setSelected(null)} onChanged={reload} />}
         </>
       )}
+
+      {!loading && view === 'activity' && <ActivityBoard students={shown} byUser={byUser} grade={grade} />}
 
       {!loading && view === 'points' && <PointsBoard students={shown} byUser={byUser} grade={grade} />}
 

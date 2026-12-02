@@ -284,7 +284,7 @@ tr.sub td { white-space: normal; background: var(--bg); }
   .topbar { gap: 0.5rem; }
   .who { margin-left: auto; }
   .nav { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; }
-  .nav a { white-space: nowrap; }
+  .nav a { white-space: nowrap; padding: 0.4rem 0.5rem; font-size: 0.95rem; }
   .who small { display: none; }
   .topic-link { grid-template-columns: auto 1fr; }
   .topic-link .meter, .topics.compact .topic-link .meter { grid-column: 1 / -1; }
@@ -380,6 +380,10 @@ a.skill:hover { border-color: var(--primary); }
 .lesson-card h2 { font-size: 1.35rem; margin: 0; }
 .lesson-card .lead { max-width: 560px; margin: 0; font-size: 1.12rem; }
 .lesson-emoji { font-size: 4rem; line-height: 1.1; animation: pop 0.35s ease-out; }
+.lesson-figure { margin: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; animation: pop 0.35s ease-out; }
+.lesson-figure img { display: block; max-width: 100%; height: 240px; object-fit: contain; border-radius: 10px; background: var(--bg); }
+.lesson-figure figcaption { font-size: 0.75rem; color: var(--muted); max-width: 560px; }
+.lesson-figure figcaption a { color: inherit; }
 .dots { display: flex; gap: 0.4rem; margin-top: auto; }
 .dot { width: 12px; height: 12px; padding: 0; border-radius: 50%; border: none; background: var(--line); }
 .dot.seen { background: color-mix(in srgb, var(--primary) 45%, var(--line)); }
@@ -455,12 +459,58 @@ a.skill:hover { border-color: var(--primary); }
 
 @keyframes pop { 0% { transform: scale(0.85); opacity: 0.4; } 70% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-@media (prefers-reduced-motion: reduce) { .pop, .shake, .lesson-emoji, .feedback, .result-mood, .streak.hot { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pop, .shake, .lesson-emoji, .lesson-figure, .feedback, .result-mood, .streak.hot { animation: none; } }
 @media (max-width: 560px) {
   .match { gap: 0.4rem; }
   .tile { font-size: 0.9rem; padding: 0.5rem; }
   .lesson-card { min-height: 320px; }
+  .lesson-figure img { height: 190px; }
   .hero-level { font-size: 2.4rem; }
 }
 .slot-item:disabled { opacity: 1; color: var(--text); }
 .match-col .tile:disabled:not(.right) { opacity: 0.75; }
+
+/* 🔁 Давтлага: хүүхдэд ээлтэй — том товч, том үсэг */
+.nav-count { display: inline-grid; place-items: center; min-width: 1.3rem; height: 1.3rem; margin-left: 0.3rem; padding: 0 0.3rem;
+  border-radius: 99px; background: var(--mid); color: #fff; font-size: 0.75rem; font-weight: 700; }
+.nav-dot { display: inline-block; width: 0.55rem; height: 0.55rem; margin-left: 0.3rem; border-radius: 50%; background: var(--good); vertical-align: middle; }
+.linkish { align-self: flex-start; border: none; background: none; padding: 0; }
+.kid-page h1 { font-size: 1.7rem; }
+.review-box { display: flex; flex-direction: column; gap: 0.9rem; }
+.review-head { display: flex; align-items: center; gap: 0.8rem; }
+.review-icon { font-size: 2.4rem; line-height: 1; }
+.review-box h2 { font-size: 1.3rem; }
+.review-box p { font-size: 1.08rem; }
+.review-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; padding: 0.5rem 0; }
+.streak-days { font-weight: 700; color: var(--mid); }
+.huge { width: 100%; justify-content: center; padding: 1rem 1.25rem; font-size: 1.25rem; font-weight: 700; border-radius: 14px; min-height: 58px; }
+.mistake-count { display: flex; align-items: baseline; justify-content: center; gap: 0.5rem; }
+.mistake-count b { font-size: 3.2rem; line-height: 1; color: var(--mid); }
+.mistake-count span { font-size: 1.2rem; font-weight: 600; }
+.mistake-topics { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.mistake-topics li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.75rem; background: var(--bg); border-radius: 10px; font-size: 1rem; }
+.game.kid .game-q { font-size: 1.45rem; line-height: 1.35; }
+.game.kid .opts { gap: 0.6rem; }
+.game.kid .opt { font-size: 1.15rem; padding: 0.9rem 1rem; min-height: 58px; border-width: 2px; border-radius: 14px; }
+.game.kid .opt-letter { min-width: 34px; height: 34px; font-size: 1rem; }
+.game.kid .feedback { font-size: 1.1rem; }
+.game.kid .game-foot .primary { width: 100%; justify-content: center; font-size: 1.2rem; padding: 0.95rem; border-radius: 14px; }
+.opt.soft-wrong { border-style: dashed; border-color: var(--muted); opacity: 0.75; }
+.feedback.hint { border-color: var(--mid); background: color-mix(in srgb, var(--mid) 13%, transparent); }
+.review.hint { border-left-color: var(--mid); }
+@media (max-width: 560px) {
+  .game.kid .game-q { font-size: 1.25rem; }
+  .game.kid .opt { font-size: 1.05rem; }
+  .kid-page h1 { font-size: 1.45rem; }
+}
+
+/* Багш: идэвх (20%) */
+.period-bar { margin-top: 0.75rem; }
+.period-bar input[type='date'] { width: auto; }
+.period-label { min-width: 9rem; text-align: center; }
+.act-score { font-size: 1.1rem; }
+.cfg-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.cfg-row input { width: 5.5rem; flex: none; }
+.rules.cfg { list-style: none; padding-left: 0; gap: 0.6rem; }
+.student-trend { max-width: 640px; }
+.student-trend .bar-track { background: var(--card); border: 1px solid var(--line); }

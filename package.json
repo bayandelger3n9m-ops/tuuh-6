@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "node scripts/check-content.mjs"
+    "check": "node scripts/check-content.mjs",
+    "cards:pdf": "node scripts/cards-pdf.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
