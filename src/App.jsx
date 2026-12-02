@@ -5,6 +5,7 @@ import { DEMO } from './lib/api.js';
 import AuthPage, { NewPasswordPage } from './pages/AuthPage.jsx';
 import { classLabel } from './lib/sections.js';
 import { GRADES } from './content/index.js';
+import { APP_NAME, LOGO } from './brand.js';
 import { ATTEMPTS_EVENT, useMyAttempts } from './lib/useAttempts.js';
 import { notebook, reviewDoneToday } from './lib/review.js';
 
@@ -28,7 +29,7 @@ const ProgressPage = page(() => import('./pages/ProgressPage.jsx'));
 const TeacherPage = page(() => import('./pages/TeacherPage.jsx'));
 const ReviewPage = page(() => import('./pages/ReviewPage.jsx'));
 
-export const APP_NAME = 'Түүх 6';
+export { APP_NAME };
 
 function Shell() {
   const { user, signOut, recovery } = useAuth();
@@ -42,7 +43,7 @@ function Shell() {
     <div className="app">
       <header className="topbar">
         <Link to="/" className="brand">
-          <span className="logo" aria-hidden="true">🏺</span>
+          <span className="logo" aria-hidden="true">{LOGO}</span>
           <span>
             {APP_NAME} <small>· Цахим хичээл</small>
           </span>

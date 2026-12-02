@@ -12,6 +12,7 @@ import { CountRings, WeakTopics, WeeklyProgress } from '../components/StudentRep
 import { assignmentFor } from '../lib/stats.js';
 import { SECTIONS, classLabel, sortSections } from '../lib/sections.js';
 import ActivityBoard from '../components/ActivityBoard.jsx';
+import { FILE_PREFIX } from '../brand.js';
 
 const avgPct = (rows) => (rows.length ? Math.round(rows.reduce((s, r) => s + pct(r.score, r.total), 0) / rows.length) : null);
 const isTest = (r) => r.kind !== 'lesson';
@@ -86,7 +87,7 @@ export default function TeacherPage() {
       if (!s) continue;
       rows.push([s.last_name, s.first_name, s.grade, s.section, fmtDate(a.created_at), KIND_LABEL[a.kind], a.title, a.score, a.total, pct(a.score, a.total), a.points ?? '', a.duration_sec ?? '']);
     }
-    downloadCsv(`tuuh6-${grade}${section || ''}-onoo.csv`, rows);
+    downloadCsv(`${FILE_PREFIX}-${grade}${section || ''}-onoo.csv`, rows);
   }
 
   async function promote() {

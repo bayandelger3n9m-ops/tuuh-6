@@ -1,6 +1,6 @@
-# tuuh-6
+# Бяцхан археологич
 
-6-р ангийн түүхийн цахим хичээлийн сайт: богино хичээлийн картууд, 3 төрлийн тоглоомон тест, оноо ба тэмдэг, багшийн самбар.
+⛏️ *Түүхийн нууцыг ухаж олъё!* — 6-р ангийн түүхийн цахим хичээлийн сайт (repo: `tuuh-6`): богино хичээлийн картууд, 3 төрлийн тоглоомон тест, оноо ба тэмдэг, багшийн самбар.
 Нэвтрэх хэсэг, багшийн самбар, өгөгдлийн давхарга нь **Амжилт** сайтын код дээр суурилсан (React + Vite + Supabase).
 
 ## Ажиллуулах
@@ -23,7 +23,7 @@ npm run build      # dist/ хавтсанд бэлтгэнэ
    - Authentication → Providers → Email → **Confirm email**-ийг унтраана. Сурагчид утасны дугаараар бүртгүүлдэг тул имэйл баталгаажуулах боломжгүй.
    - Project Settings → API хэсгээс `URL` болон `anon key`-г хуулж авна.
 2. **Vercel** (vercel.com → Import Git Repository → `tuuh-6`):
-   - Environment Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+   - Environment Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (эсвэл Supabase-ийн Connect цонхны `VITE_SUPABASE_PUBLISHABLE_KEY`). Нэмсний дараа Redeploy хийнэ.
    - Deploy.
 
 ## Агуулга нэмэх

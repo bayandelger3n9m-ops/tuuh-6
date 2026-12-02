@@ -286,6 +286,7 @@ tr.sub td { white-space: normal; background: var(--bg); }
   .nav { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; }
   .nav a { white-space: nowrap; padding: 0.4rem 0.5rem; font-size: 0.95rem; }
   .who small { display: none; }
+  .brand small { display: none; }
   .topic-link { grid-template-columns: auto 1fr; }
   .topic-link .meter, .topics.compact .topic-link .meter { grid-column: 1 / -1; }
   .topics.compact .topic-link { grid-template-columns: 1fr; }
@@ -338,11 +339,12 @@ a.skill:hover { border-color: var(--primary); }
 .q-img-link { display: block; margin: 0.4rem 0; }
 .q-img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
 
-/* ================= Түүх 6 ================= */
+/* ================= Бяцхан археологич ================= */
 .m0 { margin: 0; }
 .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; }
 .auth-brand .auth-title { margin: 0; }
 .auth-brand p { margin: 0; }
+.auth-slogan { font-size: 1.05rem; font-weight: 600; color: var(--primary); }
 .logo { font-size: 1.1rem; }
 
 /* Нүүр: түвшин, оноо */

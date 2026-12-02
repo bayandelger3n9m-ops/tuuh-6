@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../lib/auth.jsx';
 import { DEMO, DEMO_TEACHER_CODE } from '../lib/api.js';
 import { SECTIONS, classLabel } from '../lib/sections.js';
+import { LOGIN_TITLE, LOGO, REGISTER_TITLE, SLOGAN, TAGLINE } from '../brand.js';
 
 const PhoneIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -70,9 +71,10 @@ export default function AuthPage() {
     <div className="auth">
       <div className="auth-card">
         <div className="auth-brand">
-          <span className="logo big" aria-hidden="true">🏺</span>
-          <h1 className="auth-title">{isLogin ? 'Түүх 6-д нэвтрэх' : 'Шинээр бүртгүүлэх'}</h1>
-          {isLogin && <p className="muted small">6-р ангийн түүхийн цахим хичээл</p>}
+          <span className="logo big" aria-hidden="true">{LOGO}</span>
+          <h1 className="auth-title">{isLogin ? LOGIN_TITLE : REGISTER_TITLE}</h1>
+          {isLogin && <p className="auth-slogan">{SLOGAN}</p>}
+          {isLogin && <p className="muted small">{TAGLINE}</p>}
         </div>
         <form onSubmit={submit} className="form">
           {!isLogin && (

@@ -6,6 +6,7 @@ import { dayKey } from '../lib/review.js';
 import { classLabel } from '../lib/sections.js';
 import { downloadCsv } from '../lib/csv.js';
 import { Bars, Empty } from './ui.jsx';
+import { FILE_PREFIX } from '../brand.js';
 
 const TREND = { week: 8, month: 6 };
 const tone = (v) => (v == null ? '' : v >= 16 ? 'good-t' : v >= 10 ? '' : 'low-t');
@@ -65,7 +66,7 @@ export default function ActivityBoard({ students, byUser, grade }) {
       const P = a.parts;
       rows.push([s.last_name, s.first_name, classLabel(s.grade, s.section), period.label, P.assign.done, P.assign.of, P.review.done, P.review.of, P.learn.done, P.learn.of, a.score ?? '']);
     }
-    downloadCsv(`tuuh6-idevh-${period.label.replace(/[^\d.-]+/g, '_')}.csv`, rows);
+    downloadCsv(`${FILE_PREFIX}-idevh-${period.label.replace(/[^\d.-]+/g, '_')}.csv`, rows);
   }
 
   if (!students.length) return <Empty>Энэ ангид бүртгэлтэй сурагч алга.</Empty>;
