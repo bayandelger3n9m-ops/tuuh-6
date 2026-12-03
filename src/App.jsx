@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, NavLink, Link, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
-import { DEMO } from './lib/api.js';
+import { DEMO, TRIAL, exitTrial } from './lib/api.js';
 import AuthPage, { NewPasswordPage } from './pages/AuthPage.jsx';
 import { classLabel } from './lib/sections.js';
 import { GRADES } from './content/index.js';
@@ -75,7 +75,12 @@ function Shell() {
           <button className="ghost" onClick={signOut}>Гарах</button>
         </div>
       </header>
-      {DEMO && (
+      {TRIAL ? (
+        <div className="demo-banner">
+          🧪 Туршилтын горим: жишээ өгөгдөлтэй, зөвхөн энэ хөтөч дээр хадгалагдана.{' '}
+          <button className="link" onClick={exitTrial}>Туршилтаас гарах</button>
+        </div>
+      ) : DEMO && (
         <div className="demo-banner">
           Демо горим: өгөгдөл зөвхөн энэ хөтөч дээр хадгалагдана. Supabase холбоход бүх сурагч, багш нэг санг ашиглана.
         </div>

@@ -5,7 +5,41 @@ import { computeGoal } from './goals.js';
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 // Supabase-ийн "Connect" цонх шинэ нэрийг (PUBLISHABLE_KEY) өгдөг тул хоёуланг нь хүлээн авна.
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-export const DEMO = !(URL_ && KEY);
+
+// 🧪 Туршилтын горим (Амжилтынхтай ижил): /demo холбоосоор орсон хүн (жишээ нь өөр сургуулийн багш)
+// жинхэнэ сантай огт холбогдохгүй. Бэлэн бүртгэл, жишээ өгөгдөлтэй демо санг ашиглана (trialSeed.js).
+// "Туршилтаас гарах" товчоор жинхэнэ сайт руу буцна.
+const TRIAL_KEY = 'tuuh6-trial';
+let trialEntry = false; // /demo холбоосыг нээх бүрт туршилтын нэвтрэх дэлгэцээс эхэлнэ
+function detectTrial() {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (/^\/demo\/?$/i.test(location.pathname)) {
+      trialEntry = true;
+      localStorage.setItem(TRIAL_KEY, '1');
+      history.replaceState(null, '', '/');
+    }
+    return localStorage.getItem(TRIAL_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+export const TRIAL = detectTrial();
+export function exitTrial() {
+  try {
+    localStorage.removeItem(TRIAL_KEY);
+  } catch {
+    /* хандах боломжгүй */
+  }
+  location.replace('/');
+}
+export const TRIAL_PASSWORD = 'demo2026';
+export const TRIAL_ACCOUNTS = [
+  { username: '99000000', label: 'Багш (6-р анги)' },
+  { username: '99000606', label: '6-р ангийн сурагч' },
+];
+
+export const DEMO = TRIAL || !(URL_ && KEY);
 export const DEMO_TEACHER_CODE = 'BAGSH2026';
 
 // Утасны дугаарыг <дугаар>@tuuh6.school имэйл болгож Supabase Auth-д хадгална (Амжилтын адил).
@@ -48,7 +82,7 @@ function pwOrThrow(pw) {
 }
 
 // ---------------- Демо (localStorage) ----------------
-const LS = 'tuuh6-demo-v1';
+const LS = TRIAL ? 'tuuh6-trial-v1' : 'tuuh6-demo-v1';
 function load() {
   try {
     return JSON.parse(localStorage.getItem(LS)) || null;
@@ -71,11 +105,28 @@ function db() {
 function commit() {
   save(memDb);
 }
+// Туршилтын горимд анх ороход бэлэн бүртгэл, жишээ өгөгдлийг нэмнэ (зөвхөн энэ горимд ачаална).
+let trialReady = null;
+function ensureTrial() {
+  if (!TRIAL || db().trialSeeded) return Promise.resolve();
+  trialReady ||= import('./trialSeed.js').then(({ seedTrial }) => {
+    if (db().trialSeeded) return;
+    memDb = seedTrial();
+    commit();
+  });
+  return trialReady;
+}
 
 
 const demo = {
   async getSession() {
+    await ensureTrial();
     const d = db();
+    if (trialEntry) {
+      trialEntry = false;
+      d.session = null;
+      commit();
+    }
     return d.profiles.find((p) => p.id === d.session) || null;
   },
   async signUp(f) {
@@ -104,6 +155,7 @@ const demo = {
     return d.profiles.find((p) => p.id === id);
   },
   async signIn(username, password) {
+    await ensureTrial();
     const d = db();
     const u = d.users.find((x) => x.username === loginId(username) && x.password === password);
     if (!u) throw new Error('Утасны дугаар эсвэл нууц үг буруу.');

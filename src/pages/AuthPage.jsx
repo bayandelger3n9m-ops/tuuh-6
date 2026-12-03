@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../lib/auth.jsx';
-import { DEMO, DEMO_TEACHER_CODE } from '../lib/api.js';
+import { DEMO, DEMO_TEACHER_CODE, TRIAL, TRIAL_ACCOUNTS, TRIAL_PASSWORD, exitTrial } from '../lib/api.js';
 import { SECTIONS, classLabel } from '../lib/sections.js';
 import { LOGIN_TITLE, LOGO, REGISTER_TITLE, SLOGAN, TAGLINE } from '../brand.js';
 
@@ -39,6 +39,20 @@ export default function AuthPage() {
     setInfo('');
   };
 
+  // 🧪 Туршилтын горим: бэлэн бүртгэлээр нэг товчоор нэвтэрнэ.
+  async function quickLogin(username) {
+    setErr('');
+    setInfo('');
+    setBusy(true);
+    try {
+      await signIn(username, TRIAL_PASSWORD);
+    } catch (x) {
+      setErr(x.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function forgot() {
     setErr('');
     setInfo('Нууц үгээ шинэчлүүлэхийн тулд багшдаа хандана уу.');
@@ -76,6 +90,20 @@ export default function AuthPage() {
           {isLogin && <p className="auth-slogan">{SLOGAN}</p>}
           {isLogin && <p className="muted small">{TAGLINE}</p>}
         </div>
+        {TRIAL && isLogin && (
+          <div className="trial-box">
+            <p><b>Туршилтын горим.</b> Сайтын бүх хичээлийг бодитоор үзэж, тоглоом, тест өгч, багшийн самбарыг туршина уу. Энд хийсэн зүйл зөвхөн таны хөтөч дээр хадгалагдана, сургуулийн жинхэнэ өгөгдөлд нөлөөлөхгүй.</p>
+            <div className="trial-accounts">
+              {TRIAL_ACCOUNTS.map((a) => (
+                <button key={a.username} type="button" disabled={busy} onClick={() => quickLogin(a.username)}>
+                  {a.label}
+                </button>
+              ))}
+            </div>
+            <p className="muted small">Эсвэл утасны дугаар ({TRIAL_ACCOUNTS.map((a) => a.username).join(', ')}), нууц үг <b>{TRIAL_PASSWORD}</b>.</p>
+            <button type="button" className="ghost small" onClick={exitTrial}>Туршилтаас гарах</button>
+          </div>
+        )}
         <form onSubmit={submit} className="form">
           {!isLogin && (
             <>
@@ -150,7 +178,7 @@ export default function AuthPage() {
           {!isLogin && f.role === 'student' && (
             <p className="muted small">Өөрийн утасны дугаараа ашиглаарай. Анги, бүлгийг дараа нь зөвхөн багш өөрчилнө.</p>
           )}
-          {DEMO && !isLogin && f.role === 'teacher' && (
+          {DEMO && !TRIAL && !isLogin && f.role === 'teacher' && (
             <p className="muted small">Демо горимын багшийн код: <b>{DEMO_TEACHER_CODE}</b></p>
           )}
         </form>
