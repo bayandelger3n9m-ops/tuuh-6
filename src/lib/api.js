@@ -1,7 +1,6 @@
 // Өгөгдлийн давхарга. VITE_SUPABASE_URL тохируулсан бол Supabase, үгүй бол демо горим (localStorage).
 import { createClient } from '@supabase/supabase-js';
 import { computeGoal } from './goals.js';
-import { DEMO_PASSWORD, DEMO_STUDENT, DEMO_TEACHER, seedDemo } from './demoSeed.js';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 // Supabase-ийн "Connect" цонх шинэ нэрийг (PUBLISHABLE_KEY) өгдөг тул хоёуланг нь хүлээн авна.
@@ -65,26 +64,12 @@ function save(db) {
   }
 }
 let memDb = null;
-// Анх нээхэд (хадгалсан зүйлгүй бол) туршилтын жишээ өгөгдлөөр дүүргэнэ: 8 зохиомол сурагч, оноо, даалгавар, зорилго.
 function db() {
-  if (!memDb) memDb = load() || seedDemo();
+  if (!memDb) memDb = load() || { users: [], profiles: [], attempts: [], questions: [], assignments: [], session: null };
   return memDb;
 }
 function commit() {
   save(memDb);
-}
-
-// 🧪 Туршилтын сайт: нэг даралтаар нэвтрэх, анхны байдалд оруулах (зөвхөн демо горимд).
-export const DEMO_LOGINS = { teacher: DEMO_TEACHER, student: DEMO_STUDENT, password: DEMO_PASSWORD };
-export function resetDemo() {
-  // Картын байрлал, баярын мөчийн тэмдэглэлийг ч арилгана
-  try {
-    for (const k of Object.keys(localStorage)) if (/^tuuh6-(cards|celebrated):/.test(k)) localStorage.removeItem(k);
-  } catch {
-    /* хандах боломжгүй */
-  }
-  memDb = seedDemo();
-  commit();
 }
 
 

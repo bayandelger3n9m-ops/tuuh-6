@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, NavLink, Link, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
-import { DEMO, resetDemo } from './lib/api.js';
+import { DEMO } from './lib/api.js';
 import AuthPage, { NewPasswordPage } from './pages/AuthPage.jsx';
 import { classLabel } from './lib/sections.js';
 import { GRADES } from './content/index.js';
@@ -77,12 +77,7 @@ function Shell() {
       </header>
       {DEMO && (
         <div className="demo-banner">
-          🧪 Туршилтын хувилбар: сурагчид, оноо бүгд зохиомол. Өөрчлөлт зөвхөн энэ хөтөч дээр хадгалагдана.{' '}
-          <button type="button" className="link" onClick={() => {
-            if (!confirm('Туршилтын бүх өөрчлөлт арилж, жишээ өгөгдөл анхны байдалдаа орно. Үргэлжлүүлэх үү?')) return;
-            resetDemo();
-            window.location.assign('/');
-          }}>↺ Анхны байдалд оруулах</button>
+          Демо горим: өгөгдөл зөвхөн энэ хөтөч дээр хадгалагдана. Supabase холбоход бүх сурагч, багш нэг санг ашиглана.
         </div>
       )}
       <main className="main">
