@@ -6,6 +6,7 @@ import { PRESETS, DEFAULT_THEME, applyTheme } from '../lib/theme.js';
 import { classLabel } from '../lib/sections.js';
 import { GRADES } from '../content/index.js';
 import { Avatar } from '../components/ui.jsx';
+import { Link } from 'react-router-dom';
 
 export default function SettingsPage() {
   const { user, setUser } = useAuth();
@@ -211,6 +212,11 @@ function MyInfo() {
         <Avatar user={user} size={88} />
         <div>
           <b>{user.last_name} {user.first_name}</b>
+          {!teacher ? (
+            <div className="row-btns">
+              <Link className="btn" to="/me#avatar">🙂 Аватар солих</Link>
+            </div>
+          ) : (
           <div className="row-btns">
             <label className={`btn ${busy ? 'disabled' : ''}`}>
               {busy === 'photo' ? 'Хадгалж байна…' : user.avatar_url ? 'Зураг солих' : 'Зураг оруулах'}
@@ -229,6 +235,7 @@ function MyInfo() {
               <button className="ghost" onClick={removePhoto} disabled={!!busy}>Зураг устгах</button>
             )}
           </div>
+          )}
         </div>
       </div>
 

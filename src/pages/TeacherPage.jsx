@@ -12,6 +12,7 @@ import { CountRings, WeakTopics, WeeklyProgress } from '../components/StudentRep
 import { assignmentFor } from '../lib/stats.js';
 import { SECTIONS, classLabel, sortSections } from '../lib/sections.js';
 import ActivityBoard from '../components/ActivityBoard.jsx';
+import { TeacherGoals } from '../components/ClassGoals.jsx';
 import { FILE_PREFIX } from '../brand.js';
 
 const avgPct = (rows) => (rows.length ? Math.round(rows.reduce((s, r) => s + pct(r.score, r.total), 0) / rows.length) : null);
@@ -116,7 +117,7 @@ export default function TeacherPage() {
 
       <div className="toolbar">
         <div className="seg small">
-          {[['students', 'Сурагчид'], ['activity', '📊 Идэвх (20%)'], ['points', '🏆 Оноо, тэмдэг'], ['assign', 'Даалгавар'], ['questions', 'Асуулт нэмэх'], ['compare', 'Харьцуулалт']].map(([k, l]) => (
+          {[['students', 'Сурагчид'], ['activity', '📊 Идэвх (20%)'], ['points', '🏆 Оноо, тэмдэг'], ['assign', 'Даалгавар'], ['goals', '🎯 Ангийн зорилго'], ['questions', 'Асуулт нэмэх'], ['compare', 'Харьцуулалт']].map(([k, l]) => (
             <button key={k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l}</button>
           ))}
         </div>
@@ -209,6 +210,7 @@ export default function TeacherPage() {
 
       {!loading && view === 'assign' && <Assignments grade={grade} sections={sections} attempts={attempts} students={gradeStudents} />}
       {!loading && view === 'questions' && <Questions grade={grade} />}
+      {!loading && view === 'goals' && <TeacherGoals grade={grade} sections={sections} />}
     </div>
   );
 }

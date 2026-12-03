@@ -7,6 +7,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { ATTEMPTS_EVENT, useMyAttempts } from '../lib/useAttempts.js';
 import { LEVELS, earnedBadges, levelOf, totalPoints } from '../lib/score.js';
 import { celebrated, museum, saveCelebrated } from '../lib/progress.js';
+import { newAvatars } from '../lib/avatars.js';
 import { confetti } from '../lib/confetti.js';
 
 const TOAST_MS = 4500;
@@ -47,7 +48,7 @@ export default function Celebrate() {
       artifacts: [...new Set([...seenArts, ...arts])],
     });
     const modals = [
-      ...(lv > st.level ? [{ type: 'level', key: `level-${lv}`, level: LEVELS[lv] }] : []),
+      ...(lv > st.level ? [{ type: 'level', key: `level-${lv}`, level: LEVELS[lv], avatars: newAvatars(st.level, lv) }] : []),
       ...freshArts.map((m) => ({ type: 'artifact', key: `art-${m.topic.id}`, topic: m.topic, artifact: m.artifact })),
     ];
     if (modals.length) setQueue((q) => [...q, ...modals]);
@@ -89,6 +90,12 @@ export default function Celebrate() {
               <div className="levelup-icon" aria-hidden="true">{cur.level.icon}</div>
               <h2 id="levelup-title">{cur.level.icon} Та {cur.level.name} боллоо!</h2>
               <p className="muted m0">Ингээд л үргэлжлүүлээрэй, түүхийн нууц улам олон хүлээж байна.</p>
+              {cur.avatars?.length > 0 && (
+                <p className="new-avatar m0">
+                  Шинэ аватар нээгдлээ: <span className="new-avatar-emoji">{cur.avatars.map((a) => a.emoji).join(' ')}</span>
+                  <br /><span className="small">({cur.avatars.map((a) => a.name).join(', ')} — "Миний амжилт" хуудаснаас сонгоорой)</span>
+                </p>
+              )}
               <button ref={btn} className="primary big-btn" onClick={close}>Үргэлжлүүлэх</button>
             </div>
           ) : (

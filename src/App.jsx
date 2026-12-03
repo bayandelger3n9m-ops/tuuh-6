@@ -67,7 +67,7 @@ function Shell() {
           <NavLink to="/settings">⚙️ Тохиргоо</NavLink>
         </nav>
         <div className="who">
-          <Link to="/settings" title="Миний мэдээлэл"><Avatar user={user} size={32} /></Link>
+          <Link to={teacher ? '/settings' : '/me#avatar'} title={teacher ? 'Миний мэдээлэл' : 'Аватар солих'}><Avatar user={user} size={32} /></Link>
           <span>
             {user.last_name?.[0]}.{user.first_name}
             <small>{teacher ? ' · багш' : active ? ` · ${classLabel(user.grade, user.section)}` : ' · дүүргэсэн'}</small>

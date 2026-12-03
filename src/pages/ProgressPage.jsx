@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../lib/auth.jsx';
 import { api } from '../lib/api.js';
-import { BADGES, KIND, LEVELS, POINT_RULES, earnedBadges, levelOf, totalPoints } from '../lib/score.js';
+import { BADGES, KIND, LEVELS, POINT_RULES, PTS, earnedBadges, levelOf, totalPoints } from '../lib/score.js';
 import { assignmentFor, fmtDate } from '../lib/stats.js';
 import { pct } from '../lib/quiz.js';
 import { useMyAttempts } from '../lib/useAttempts.js';
 import { CountRings, WeakTopics, WeeklyProgress } from '../components/StudentReport.jsx';
 import { Empty } from '../components/ui.jsx';
 import Museum from '../components/Museum.jsx';
+import AvatarPicker from '../components/AvatarPicker.jsx';
 
 export default function ProgressPage() {
   const { user, questions: custom } = useAuth();
@@ -28,6 +29,7 @@ export default function ProgressPage() {
       {err && <div className="error">{err}</div>}
 
       <Museum rows={rows} custom={custom} />
+      <AvatarPicker levelIndex={lv.index} />
 
       <div className="grid2">
         <section className="card">
@@ -43,12 +45,19 @@ export default function ProgressPage() {
           </ol>
         </section>
         <section className="card">
-          <h2>Оноо хэрхэн авах вэ?</h2>
-          <ul className="rules">
-            {POINT_RULES.map(([k, v]) => (
-              <li key={k}>{k}: <b>{v}</b></li>
-            ))}
-          </ul>
+          {/* Анхдагчаар эвхэгдсэн: товч мөр, дарахад дэлгэрэнгүй */}
+          <details className="rules-box">
+            <summary>
+              <h2 className="m0">Оноо хэрхэн авах вэ?</h2>
+              <span className="rules-short">✅ +{PTS.correct} · 🔥 +{PTS.streak} · 💯 +{PTS.perfect} · 🔁 +{PTS.review}</span>
+              <span className="muted small rules-more">Дэлгэрэнгүй ▾</span>
+            </summary>
+            <ul className="rules">
+              {POINT_RULES.map(([k, v]) => (
+                <li key={k}>{k}: <b>{v}</b></li>
+              ))}
+            </ul>
+          </details>
         </section>
       </div>
 

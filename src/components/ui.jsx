@@ -1,3 +1,4 @@
+import { avatarOf } from '../lib/avatars.js';
 export function Meter({ value, label }) {
   const v = value == null ? null : Math.max(0, Math.min(100, value));
   const tone = v == null ? '' : v >= 80 ? 'good' : v >= 50 ? 'mid' : 'low';
@@ -56,8 +57,16 @@ export function Empty({ children }) {
   return <div className="empty">{children}</div>;
 }
 
-// Профайл зураг; зураггүй бол нэрийн эхний үсэг
+// Сурагч: сонгосон эмодзи аватар. Багш: профайл зураг; зураггүй бол нэрийн эхний үсэг.
 export function Avatar({ user, size = 36 }) {
+  if (user && user.role !== 'teacher') {
+    const a = avatarOf(user);
+    return (
+      <span className="avatar avatar-emoji" style={{ width: size, height: size, fontSize: size * 0.6 }} role="img" aria-label={`Аватар: ${a.name}`}>
+        {a.emoji}
+      </span>
+    );
+  }
   const initials = `${user?.last_name?.[0] || ''}${user?.first_name?.[0] || ''}`.toUpperCase() || '?';
   return user?.avatar_url ? (
     <img className="avatar" src={user.avatar_url} alt="" width={size} height={size} style={{ width: size, height: size }} loading="lazy" />

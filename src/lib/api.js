@@ -1,5 +1,6 @@
 // Өгөгдлийн давхарга. VITE_SUPABASE_URL тохируулсан бол Supabase, үгүй бол демо горим (localStorage).
 import { createClient } from '@supabase/supabase-js';
+import { computeGoal } from './goals.js';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 // Supabase-ийн "Connect" цонх шинэ нэрийг (PUBLISHABLE_KEY) өгдөг тул хоёуланг нь хүлээн авна.
@@ -136,7 +137,7 @@ const demo = {
     const allowed = ['theme', 'last_name', 'first_name', 'avatar_url', ...(p.role === 'teacher' ? ['grade'] : [])];
     for (const k of allowed) if (k in patch) p[k] = patch[k];
     commit();
-    return p;
+    return { ...p }; // шинэ объект — React дахин зурна (Supabase горимтой ижил)
   },
   // Демо: зургийг data URL хэлбэрээр профайлд хадгална
   async uploadAvatar(blob) {
@@ -213,6 +214,24 @@ const demo = {
     const d = db();
     d.assignments = d.assignments.filter((a) => a.id !== id);
     commit();
+  },
+  // 🤝 Ангийн зорилго
+  async listGoals({ grade, week } = {}) {
+    return (db().goals || []).filter((g) => (grade == null || g.grade === grade) && (!week || g.week_start === week));
+  },
+  async addGoal(g) {
+    const d = db();
+    (d.goals ||= []).push({ ...g, id: uid(), created_by: d.session, created_at: now() });
+    commit();
+  },
+  async deleteGoal(id) {
+    const d = db();
+    d.goals = (d.goals || []).filter((g) => g.id !== id);
+    commit();
+  },
+  async goalProgress(goal) {
+    const d = db();
+    return computeGoal(goal, d.attempts, d.profiles);
   },
 };
 
@@ -293,6 +312,7 @@ async function flushPending() {
 const attemptsCache = new Map();
 const LIGHT_COLS = 'id, user_id, kind, grade, topic_id, title, score, total, points, streak, duration_sec, assignment_id, created_at';
 
+const GOALS_SETUP = 'Ангийн зорилгын тохиргоо Supabase дээр хийгдээгүй байна. Сайтын админ supabase/migrations/2026-12-04_angiin_zorilgo.sql-ийг ажиллуулна уу.';
 const AVATAR_SETUP = 'Профайл зургийн тохиргоо Supabase дээр хийгдээгүй байна. Сайтын админ supabase/migrations/2026-12-03_avatar.sql-ийг ажиллуулна уу.';
 
 const supa = {
@@ -486,6 +506,30 @@ const supa = {
   },
   async deleteAssignment(id) {
     must(await sb.from('assignments').delete().eq('id', id));
+  },
+  // 🤝 Ангийн зорилго (supabase/migrations/2026-12-04_angiin_zorilgo.sql)
+  async listGoals({ grade, week } = {}) {
+    let q = sb.from('class_goals').select('*');
+    if (grade != null) q = q.eq('grade', grade);
+    if (week) q = q.eq('week_start', week);
+    const { data, error } = await q.order('created_at');
+    if (error) {
+      if (/class_goals|relation|schema cache/i.test(error.message)) throw new Error(GOALS_SETUP);
+      throw new Error(error.message);
+    }
+    return data;
+  },
+  async addGoal(g) {
+    const { error } = await sb.from('class_goals').insert({ ...g, created_by: await myId() });
+    if (error) throw new Error(/class_goals|relation|schema cache/i.test(error.message) ? GOALS_SETUP : error.message);
+  },
+  async deleteGoal(id) {
+    must(await sb.from('class_goals').delete().eq('id', id));
+  },
+  async goalProgress(goal) {
+    const { data, error } = await sb.rpc('class_goal_progress', { p_goal: goal.id });
+    if (error) throw new Error(error.message);
+    return data || 0;
   },
 };
 

@@ -638,3 +638,47 @@ a.skill:hover { border-color: var(--primary); }
   .shelf { padding: 0 0.2rem; gap: 0.3rem; }
 }
 @media (prefers-reduced-motion: reduce) { .artifact-glow, .exhibit-info { animation: none; } }
+
+/* ---------- 🤝 Ангийн зорилго ---------- */
+.class-goals { display: flex; flex-direction: column; gap: 0.75rem; border-left: 5px solid #43aa8b; }
+.class-goals h2 { font-size: 1.1rem; }
+.goal { display: flex; flex-direction: column; gap: 0.35rem; }
+.goal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.goal-num { font-size: 1.25rem; white-space: nowrap; }
+.goal-bar { height: 16px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+.goal-bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #43aa8b, #90be6d); transition: width 0.6s ease-out; }
+.goal.reached .goal-bar > div { background: linear-gradient(90deg, #f9c74f, #f3722c); }
+.goal-reward { font-weight: 600; color: var(--good); }
+.goal-admin { display: flex; flex-direction: column; gap: 0.3rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
+.goal-admin .ghost { align-self: flex-start; color: var(--low); padding: 0.2rem 0.5rem; }
+
+/* ---------- 🙂 Аватар ---------- */
+.avatar-emoji { background: var(--primary-soft); line-height: 1; }
+.avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.8rem; }
+.avatar-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.7rem 0.3rem; border-radius: 14px; text-align: center; }
+.avatar-opt b { font-size: 0.85rem; overflow-wrap: break-word; }
+.avatar-opt .small { font-size: 0.72rem; line-height: 1.25; }
+.avatar-opt.on { border: 2px solid var(--primary); background: var(--primary-soft); }
+.avatar-opt.locked { opacity: 1; cursor: default; }
+.avatar-opt-emoji { font-size: 2.4rem; line-height: 1.1; }
+.avatar-opt.locked .avatar-opt-emoji { filter: grayscale(1) brightness(0) opacity(0.2); }
+:root[data-theme='dark'] .avatar-opt.locked .avatar-opt-emoji { filter: grayscale(1) brightness(0) invert(1) opacity(0.18); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .avatar-opt.locked .avatar-opt-emoji { filter: grayscale(1) brightness(0) invert(1) opacity(0.18); } }
+.avatar-opt-lock { position: absolute; top: 1.2rem; font-size: 1rem; }
+.new-avatar { padding: 0.5rem 0.8rem; border-radius: 12px; background: var(--primary-soft); font-weight: 600; }
+.new-avatar-emoji { font-size: 1.6rem; vertical-align: middle; }
+
+/* ---------- Оноо хэрхэн авах вэ? (эвхэгддэг) ---------- */
+.rules-box summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 0.35rem; }
+.rules-box summary::-webkit-details-marker { display: none; }
+.rules-short { font-size: 1.05rem; font-weight: 700; }
+.rules-more { color: var(--primary); }
+.rules-box[open] .rules-more { display: none; }
+.rules-box .rules { margin-top: 0.6rem; }
+
+@media (max-width: 640px) {
+  .avatar-grid { grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+  .avatar-opt { padding: 0.5rem 0.15rem; }
+  .avatar-opt b { font-size: 0.7rem; letter-spacing: -0.02em; }
+  .avatar-opt-emoji { font-size: 2rem; }
+}

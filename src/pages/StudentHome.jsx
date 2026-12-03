@@ -9,6 +9,7 @@ import { useMyAttempts } from '../lib/useAttempts.js';
 import { nextStep, starsOf, topicDone } from '../lib/progress.js';
 import { Stars } from '../components/ui.jsx';
 import { activityStreak } from '../lib/streak.js';
+import { StudentGoals } from '../components/ClassGoals.jsx';
 
 export default function StudentHome() {
   const { user, questions: custom } = useAuth();
@@ -84,6 +85,8 @@ export default function StudentHome() {
           </div>
         </section>
       )}
+
+      {!teacher && <StudentGoals user={user} />}
 
       {todo.length > 0 && (
         <section className="card assign">
