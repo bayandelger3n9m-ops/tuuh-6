@@ -5,6 +5,7 @@ import { findTopic, topicGames } from '../content/index.js';
 import { buildSet, compactDetails, grade, pct, seenMap, shuffle, topicPool } from '../lib/quiz.js';
 import { KIND, gamePoints, newBadges, streakInfo, totalPoints } from '../lib/score.js';
 import { saveAttempt, useMyAttempts } from '../lib/useAttempts.js';
+import { confetti } from '../lib/confetti.js';
 import McqGame from '../components/games/McqGame.jsx';
 import MatchGame from '../components/games/MatchGame.jsx';
 import OrderGame from '../components/games/OrderGame.jsx';
@@ -69,6 +70,9 @@ export default function PlayPage() {
       const saved = await saveAttempt(user, row);
       const after = [...rows, saved];
       if (!saved.preview) setRows(after);
+      // Энэ тоглоомд анх удаа 100% авбал конфетти (дахин 100% авахад давтахгүй)
+      const perfect = (r) => r.topic_id === topic.id && r.kind === kind && r.total > 0 && r.score === r.total;
+      if (!saved.preview && total > 0 && score === total && !rows.some(perfect)) confetti();
       setResult({
         ...row,
         details,

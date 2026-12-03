@@ -9,6 +9,7 @@ import { APP_NAME, LOGO } from './brand.js';
 import { ATTEMPTS_EVENT, useMyAttempts } from './lib/useAttempts.js';
 import { notebook, reviewDoneToday } from './lib/review.js';
 import { Avatar } from './components/ui.jsx';
+import Celebrate from './components/Celebrate.jsx';
 
 // Шинэ хувилбар байршуулсны дараа хуучин файл олдохгүй бол хуудсыг нэг удаа шинэчилнэ.
 const page = (load) =>
@@ -101,6 +102,7 @@ function Shell() {
           </Routes>
         </Suspense>
       </main>
+      {!teacher && <Celebrate />}
     </div>
   );
 }

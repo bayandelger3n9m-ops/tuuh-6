@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
 import { api } from '../lib/api.js';
-import { curriculum, findTopic, topicGames } from '../content/index.js';
+import { GRADES, curriculum, findTopic, topicGames } from '../content/index.js';
 import { KIND, bestByTopic, earnedBadges, levelOf, totalPoints, BADGES } from '../lib/score.js';
 import { assignmentDone, assignmentFor } from '../lib/stats.js';
 import { useMyAttempts } from '../lib/useAttempts.js';
+import { nextStep, starsOf, topicDone } from '../lib/progress.js';
+import { Stars } from '../components/ui.jsx';
 
 export default function StudentHome() {
   const { user, questions: custom } = useAuth();
@@ -18,6 +20,11 @@ export default function StudentHome() {
     if (teacher) return;
     api.listAssignments({ grade: user.grade }).then((a) => setAssignments(a.filter((x) => assignmentFor(x, user))), () => {});
   }, [user, teacher]);
+
+  const step = useMemo(
+    () => (teacher || rows == null ? null : nextStep({ rows, grade: user.grade, custom, uid: user.id, active: GRADES.includes(user.grade) })),
+    [rows, custom, user, teacher]
+  );
 
   if (rows == null) return <div className="center muted">Ачаалж байна…</div>;
   const best = bestByTopic(rows);
@@ -86,6 +93,20 @@ export default function StudentHome() {
         </section>
       )}
 
+      {step && (
+        <Link to={step.to} className={`next-step next-${step.kind}`}>
+          <span className="next-label">🧭 Одоо юу хийх вэ?</span>
+          <span className="next-main">
+            <span className="next-icon" aria-hidden="true">{step.icon}</span>
+            <span>
+              <b className="next-title">{step.title}</b>
+              {step.sub && <span className="next-sub">{step.sub}</span>}
+            </span>
+            <span className="next-go" aria-hidden="true">→</span>
+          </span>
+        </Link>
+      )}
+
       {course.chapters.map((c) => (
         <section key={c.id} className="chapter-block" style={{ '--chap': c.color }}>
           <h2 className="chapter-title">{c.title}</h2>
@@ -93,16 +114,18 @@ export default function StudentHome() {
             {c.topics.map((t) => {
               const b = best[t.id] || {};
               const games = topicGames(t, custom);
+              const done = !teacher && topicDone(b, games);
               return (
-                <Link key={t.id} to={`/topic/${t.id}`} className={`topic-card ${b.lesson ? 'read' : ''}`}>
+                <Link key={t.id} to={`/topic/${t.id}`} className={`topic-card ${b.lesson ? 'read' : ''} ${done ? 'done' : ''}`}>
+                  {done && <span className="done-tag">✅ Дууссан</span>}
                   <span className="topic-emoji" aria-hidden="true">{t.emoji}</span>
                   <b className="topic-name">{t.title}</b>
                   <span className="muted small">{t.summary}</span>
                   <span className="topic-status">
                     <span className={`chip ${b.lesson ? 'on' : ''}`} title="Хичээл">{b.lesson ? '📖 ✓' : `📖 ${t.cards.length} карт`}</span>
                     {games.map((k) => (
-                      <span key={k} className={`chip ${b[k] != null ? 'on' : ''} ${b[k] === 100 ? 'gold' : ''}`} title={KIND[k].name}>
-                        {KIND[k].icon} {b[k] != null ? `${b[k]}%` : ''}
+                      <span key={k} className={`chip ${b[k] != null ? 'on' : ''} ${b[k] === 100 ? 'gold' : ''}`} title={`${KIND[k].name}${b[k] != null ? `: дээд амжилт ${b[k]}%` : ': тоглоогүй'}`}>
+                        {KIND[k].icon} <Stars n={starsOf(b[k])} />
                       </span>
                     ))}
                   </span>

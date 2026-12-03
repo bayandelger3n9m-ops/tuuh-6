@@ -525,3 +525,63 @@ a.skill:hover { border-color: var(--primary); }
 .rules.cfg { list-style: none; padding-left: 0; gap: 0.6rem; }
 .student-trend { max-width: 640px; }
 .student-trend .bar-track { background: var(--card); border: 1px solid var(--line); }
+
+/* ---------- Сэдэл: "Одоо юу хийх вэ?", од, баяр ---------- */
+.next-step { display: flex; flex-direction: column; gap: 0.35rem; padding: 1rem 1.25rem; border-radius: var(--radius); text-decoration: none;
+  background: var(--primary); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 35%, transparent); transition: transform 0.15s, filter 0.15s; }
+.next-step:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.next-step:active { transform: translateY(0); }
+.next-label { font-size: 0.85rem; font-weight: 600; opacity: 0.9; }
+.next-main { display: flex; align-items: center; gap: 0.9rem; min-height: 3rem; }
+.next-icon { font-size: 2rem; line-height: 1; flex: none; }
+.next-title { display: block; font-size: 1.25rem; line-height: 1.25; }
+.next-sub { display: block; font-size: 0.9rem; opacity: 0.9; margin-top: 0.1rem; }
+.next-go { margin-left: auto; font-size: 1.6rem; font-weight: 700; flex: none; }
+.next-review { background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 70%, #6a3fb5)); }
+
+.stars { display: inline-flex; gap: 0.05rem; line-height: 1; letter-spacing: 0; vertical-align: -0.05em; }
+.star { color: var(--muted); opacity: 0.55; font-size: 1.15em; }
+.star.on { opacity: 1; }
+.game-tile .stars { margin: 0.15rem 0; }
+
+.topic-card { position: relative; }
+.topic-card.done { border-color: color-mix(in srgb, var(--good) 55%, var(--line)); }
+.done-tag { position: absolute; top: 0.55rem; right: 0.55rem; font-size: 0.75rem; font-weight: 700; padding: 0.12rem 0.5rem; border-radius: 99px;
+  background: color-mix(in srgb, var(--good) 16%, var(--card)); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 45%, transparent); }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 850; } /* зэргийн цонхны (900) ард */
+.confetti i { position: absolute; top: -20px; display: block; animation-name: confetti-fall; animation-timing-function: cubic-bezier(0.25, 0.6, 0.5, 1); animation-fill-mode: forwards; }
+@keyframes confetti-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: 0; }
+}
+
+.levelup { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 1rem; background: #0009; animation: fade-in 0.25s ease-out; }
+.levelup .confetti { position: absolute; z-index: 0; }
+.levelup-box { position: relative; z-index: 1; background: var(--card); color: var(--text); border-radius: 20px; padding: 1.75rem 1.5rem; width: min(420px, 100%); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem; box-shadow: 0 20px 60px #0006; animation: pop 0.45s ease-out; }
+.levelup-kicker { margin: 0; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); font-size: 0.85rem; }
+.levelup-icon { font-size: 6rem; line-height: 1.1; animation: bounce-in 0.8s ease-out; }
+.levelup-box h2 { margin: 0; font-size: 1.45rem; }
+.big-btn { font-size: 1.1rem; font-weight: 700; padding: 0.8rem 2rem; min-height: 3rem; margin-top: 0.4rem; justify-content: center; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bounce-in { 0% { transform: scale(0.2) rotate(-20deg); } 60% { transform: scale(1.2) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+
+.toasts { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 950; display: flex; flex-direction: column; gap: 0.5rem; width: min(420px, calc(100% - 2rem)); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; border-radius: 14px; background: var(--card); color: var(--text);
+  border: 1.5px solid var(--mid); box-shadow: 0 10px 30px #0003; animation: toast-in 0.35s ease-out; }
+.toast-icon { font-size: 2rem; line-height: 1; }
+.toast-x { margin-left: auto; font-size: 1.3rem; padding: 0.2rem 0.5rem; }
+@keyframes toast-in { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+@media (max-width: 640px) {
+  .next-title { font-size: 1.1rem; }
+  .next-icon { font-size: 1.7rem; }
+  .levelup-icon { font-size: 5rem; }
+  .done-tag { top: 0.45rem; right: 0.45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .levelup, .levelup-box, .levelup-icon, .toast { animation: none; }
+  .next-step:hover { transform: none; }
+}

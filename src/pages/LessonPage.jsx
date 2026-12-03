@@ -4,15 +4,26 @@ import { useAuth } from '../lib/auth.jsx';
 import { allTopics, findTopic, topicGames } from '../content/index.js';
 import { KIND, PTS, bestByTopic, newBadges } from '../lib/score.js';
 import { saveAttempt, useMyAttempts } from '../lib/useAttempts.js';
+import { cardProgress, clearCardPos, saveCardPos, starsOf } from '../lib/progress.js';
+import { Stars } from '../components/ui.jsx';
 
-export default function LessonPage() {
+// Хичээл солигдоход хуудсыг шинээр эхлүүлнэ (картын байрлал өмнөх хичээлээс дамжихгүй).
+export default function LessonRoute() {
   const { topicId } = useParams();
+  return <LessonPage key={topicId} topicId={topicId} />;
+}
+
+function LessonPage({ topicId }) {
   const [sp] = useSearchParams();
   const assignmentId = sp.get('a');
   const { user, questions: custom } = useAuth();
   const { rows, setRows } = useMyAttempts();
   const topic = findTopic(topicId);
-  const [i, setI] = useState(0);
+  // Дуусаагүй хичээлд орж ирвэл өмнө нь зогссон картаас нь үргэлжлүүлнэ.
+  const [i, setI] = useState(() => {
+    const saved = user.role !== 'teacher' ? cardProgress(user.id)[topicId] : null;
+    return saved ? Math.min(saved.at, Math.max(0, (topic?.cards.length || 1) - 1)) : 0;
+  });
   const [finished, setFinished] = useState(null); // { gained, badges }
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -21,10 +32,14 @@ export default function LessonPage() {
   const cards = topic?.cards || [];
   const last = i === cards.length - 1;
 
+  const student = user.role !== 'teacher';
+  const readAlready = rows != null && !!bestByTopic(rows)[topicId]?.lesson;
+
+  // Картын явцыг хадгална ("Одоо юу хийх вэ?" → "Үргэлжлүүлэх: … (3/6 карт)"). Уншсан хичээлийг дахин үзэхэд хадгалахгүй.
   useEffect(() => {
-    setI(0);
-    setFinished(null);
-  }, [topicId]);
+    if (!student || rows == null || readAlready || finished) return;
+    saveCardPos(user.id, topicId, i);
+  }, [student, rows, readAlready, finished, user.id, topicId, i]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -47,7 +62,10 @@ export default function LessonPage() {
   const nextTopic = topics[idx + 1];
 
   async function complete() {
-    if (best.lesson && !assignmentId) return setFinished({ gained: 0, badges: [] });
+    if (best.lesson && !assignmentId) {
+      if (student) clearCardPos(user.id, topic.id);
+      return setFinished({ gained: 0, badges: [] });
+    }
     setBusy(true);
     setErr('');
     try {
@@ -66,6 +84,7 @@ export default function LessonPage() {
         assignment_id: assignmentId || null,
       });
       const after = [...rows, saved];
+      if (student) clearCardPos(user.id, topic.id);
       if (!saved.preview) setRows(after);
       const prev = Math.max(0, ...rows.filter((r) => r.topic_id === topic.id && r.kind === 'lesson').map((r) => r.points || 0));
       setFinished({ gained: Math.max(0, points - prev), badges: saved.preview ? [] : newBadges(rows, after) });
@@ -155,7 +174,8 @@ export default function LessonPage() {
             <Link key={k} to={`/play/${k}/${topic.id}`} className="game-tile">
               <span className="game-icon">{KIND[k].icon}</span>
               <b>{KIND[k].name}</b>
-              <span className="muted small">{best[k] != null ? `Дээд амжилт: ${best[k]}%` : 'Тоглоогүй'}</span>
+              <Stars n={starsOf(best[k])} size="1.15rem" />
+              {best[k] != null && <span className="muted small">Дээд амжилт: {best[k]}%</span>}
             </Link>
           ))}
         </div>

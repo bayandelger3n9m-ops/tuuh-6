@@ -67,3 +67,14 @@ export function Avatar({ user, size = 36 }) {
     </span>
   );
 }
+
+// Од: n = 0–3 (⭐ дүүрэн, ☆ саарал)
+export function Stars({ n = 0, size }) {
+  return (
+    <span className="stars" style={size ? { fontSize: size } : undefined} role="img" aria-label={n ? `3-аас ${n} од` : 'Тоглоогүй'}>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className={i < n ? 'star on' : 'star'} aria-hidden="true">{i < n ? '⭐' : '☆'}</span>
+      ))}
+    </span>
+  );
+}
