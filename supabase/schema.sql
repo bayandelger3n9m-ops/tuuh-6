@@ -23,6 +23,7 @@ create table if not exists profiles (
   grade int not null,            -- сурагч: 6 (7 = 6-р ангиа дүүргэсэн); багш: заадаг анги
   section text,                  -- бүлэг: 1, 2, 3...
   theme jsonb,
+  avatar_url text,               -- профайл зураг (Тохиргоо)
   login_count int not null default 0,
   last_seen timestamptz,
   created_at timestamptz not null default now()
@@ -199,3 +200,22 @@ grant execute on function is_teacher() to authenticated;            -- RLS дү�
 grant execute on function touch_login() to authenticated;
 grant execute on function promote_all_students() to authenticated;  -- дотроо багш мөн эсэхийг шалгана
 grant execute on function teacher_reset_password(uuid, text) to authenticated;
+
+-- Профайл зургийн сан (Тохиргоо → Миний мэдээлэл)
+
+-- Зургийн сан: нийтэд уншигдана, хэрэглэгч бүр зөвхөн өөрийн хавтас (<user id>/...) руу бичнэ. 1MB хүртэл.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 1048576, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 1048576, allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+
+drop policy if exists "avatars read" on storage.objects;
+drop policy if exists "avatars upload" on storage.objects;
+drop policy if exists "avatars update" on storage.objects;
+drop policy if exists "avatars delete" on storage.objects;
+create policy "avatars read" on storage.objects for select using (bucket_id = 'avatars');
+create policy "avatars upload" on storage.objects for insert
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "avatars update" on storage.objects for update
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "avatars delete" on storage.objects for delete
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);

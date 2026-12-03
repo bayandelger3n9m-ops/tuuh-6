@@ -133,10 +133,23 @@ const demo = {
   async updateMyProfile(patch) {
     const d = db();
     const p = d.profiles.find((x) => x.id === d.session);
-    const allowed = ['theme', 'last_name', 'first_name', ...(p.role === 'teacher' ? ['grade'] : [])];
+    const allowed = ['theme', 'last_name', 'first_name', 'avatar_url', ...(p.role === 'teacher' ? ['grade'] : [])];
     for (const k of allowed) if (k in patch) p[k] = patch[k];
     commit();
     return p;
+  },
+  // Демо: зургийг data URL хэлбэрээр профайлд хадгална
+  async uploadAvatar(blob) {
+    const url = await new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => ok(r.result);
+      r.onerror = no;
+      r.readAsDataURL(blob);
+    });
+    return demo.updateMyProfile({ avatar_url: url });
+  },
+  async removeAvatar() {
+    return demo.updateMyProfile({ avatar_url: null });
   },
   async listProfiles({ grade, role = 'student' } = {}) {
     return db().profiles.filter((p) => p.role === role && (grade == null || p.grade === grade));
@@ -280,6 +293,8 @@ async function flushPending() {
 const attemptsCache = new Map();
 const LIGHT_COLS = 'id, user_id, kind, grade, topic_id, title, score, total, points, streak, duration_sec, assignment_id, created_at';
 
+const AVATAR_SETUP = 'Профайл зургийн тохиргоо Supabase дээр хийгдээгүй байна. Сайтын админ supabase/migrations/2026-12-03_avatar.sql-ийг ажиллуулна уу.';
+
 const supa = {
   async getSession() {
     const id = await myId();
@@ -355,13 +370,43 @@ const supa = {
   async updateMyProfile(patch) {
     const id = await myId();
     const p = {};
-    for (const k of ['theme', 'last_name', 'first_name', 'grade']) if (k in patch) p[k] = patch[k];
+    for (const k of ['theme', 'last_name', 'first_name', 'avatar_url', 'grade']) if (k in patch) p[k] = patch[k];
     const { data, error } = await sb.from('profiles').update(p).eq('id', id).select().single();
     if (error) {
+      if (/avatar_url/i.test(error.message)) throw new Error(AVATAR_SETUP);
       if (/Анги, бүлгийг/.test(error.message)) throw new Error('Анги, бүлгээ зөвхөн багш өөрчилнө.');
       throw new Error(error.message);
     }
     return data;
+  },
+  // Профайл зураг: avatars/<user id>/<цаг>.jpg — хуучин зургийг устгана
+  async uploadAvatar(blob) {
+    const id = await myId();
+    const path = `${id}/${Date.now()}.jpg`;
+    const { error } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    if (error) {
+      if (/bucket|not found/i.test(error.message)) throw new Error(AVATAR_SETUP);
+      throw new Error(error.message);
+    }
+    const url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+    const p = await supa.updateMyProfile({ avatar_url: url });
+    supa._cleanAvatars(id, path);
+    return p;
+  },
+  async removeAvatar() {
+    const id = await myId();
+    const p = await supa.updateMyProfile({ avatar_url: null });
+    supa._cleanAvatars(id, null);
+    return p;
+  },
+  async _cleanAvatars(id, keep) {
+    try {
+      const { data } = await sb.storage.from('avatars').list(id);
+      const old = (data || []).map((f) => `${id}/${f.name}`).filter((x) => x !== keep);
+      if (old.length) await sb.storage.from('avatars').remove(old);
+    } catch {
+      /* хуучин файл үлдсэн ч асуудалгүй */
+    }
   },
   async listProfiles({ grade, role = 'student' } = {}) {
     return fetchAll(() => {

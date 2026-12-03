@@ -8,6 +8,7 @@ import { GRADES } from './content/index.js';
 import { APP_NAME, LOGO } from './brand.js';
 import { ATTEMPTS_EVENT, useMyAttempts } from './lib/useAttempts.js';
 import { notebook, reviewDoneToday } from './lib/review.js';
+import { Avatar } from './components/ui.jsx';
 
 // Шинэ хувилбар байршуулсны дараа хуучин файл олдохгүй бол хуудсыг нэг удаа шинэчилнэ.
 const page = (load) =>
@@ -28,6 +29,7 @@ const PlayPage = page(() => import('./pages/PlayPage.jsx'));
 const ProgressPage = page(() => import('./pages/ProgressPage.jsx'));
 const TeacherPage = page(() => import('./pages/TeacherPage.jsx'));
 const ReviewPage = page(() => import('./pages/ReviewPage.jsx'));
+const SettingsPage = page(() => import('./pages/SettingsPage.jsx'));
 
 export { APP_NAME };
 
@@ -61,8 +63,10 @@ function Shell() {
               <NavLink to="/me">🏆 Миний амжилт</NavLink>
             </>
           )}
+          <NavLink to="/settings">⚙️ Тохиргоо</NavLink>
         </nav>
         <div className="who">
+          <Link to="/settings" title="Миний мэдээлэл"><Avatar user={user} size={32} /></Link>
           <span>
             {user.last_name?.[0]}.{user.first_name}
             <small>{teacher ? ' · багш' : active ? ` · ${classLabel(user.grade, user.section)}` : ' · дүүргэсэн'}</small>
@@ -92,6 +96,7 @@ function Shell() {
             )}
             <Route path="/topic/:topicId" element={<LessonPage />} />
             <Route path="/play/:kind/:topicId" element={<PlayPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </Suspense>
