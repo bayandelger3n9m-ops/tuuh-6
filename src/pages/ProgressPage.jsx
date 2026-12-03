@@ -7,9 +7,10 @@ import { pct } from '../lib/quiz.js';
 import { useMyAttempts } from '../lib/useAttempts.js';
 import { CountRings, WeakTopics, WeeklyProgress } from '../components/StudentReport.jsx';
 import { Empty } from '../components/ui.jsx';
+import Museum from '../components/Museum.jsx';
 
 export default function ProgressPage() {
-  const { user } = useAuth();
+  const { user, questions: custom } = useAuth();
   const { rows, err } = useMyAttempts();
   const [assignments, setAssignments] = useState([]);
   useEffect(() => {
@@ -25,6 +26,8 @@ export default function ProgressPage() {
     <div className="stack">
       <h1>Миний амжилт</h1>
       {err && <div className="error">{err}</div>}
+
+      <Museum rows={rows} custom={custom} />
 
       <div className="grid2">
         <section className="card">

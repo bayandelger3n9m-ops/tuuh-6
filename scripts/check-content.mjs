@@ -13,6 +13,7 @@ for (const c of grade6.chapters) {
     if (ids.has(t.id)) errors.push(`${at}: id давхардсан`);
     ids.add(t.id);
     if (!t.cards?.length) errors.push(`${at}: карт алга`);
+    if (!t.artifact?.emoji || !t.artifact?.name || !t.artifact?.text) errors.push(`${at}: 🏺 олдвор (artifact: { emoji, name, text }) дутуу`);
     for (const [i, k] of (t.cards || []).entries()) {
       n.cards++;
       if (!k.title || !k.text) errors.push(`${at}: ${i + 1}-р картад гарчиг эсвэл текст алга`);

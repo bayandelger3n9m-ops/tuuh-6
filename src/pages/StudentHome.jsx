@@ -8,6 +8,7 @@ import { assignmentDone, assignmentFor } from '../lib/stats.js';
 import { useMyAttempts } from '../lib/useAttempts.js';
 import { nextStep, starsOf, topicDone } from '../lib/progress.js';
 import { Stars } from '../components/ui.jsx';
+import { activityStreak } from '../lib/streak.js';
 
 export default function StudentHome() {
   const { user, questions: custom } = useAuth();
@@ -32,6 +33,13 @@ export default function StudentHome() {
   const lv = levelOf(pts);
   const badges = earnedBadges(rows);
   const todo = assignments.filter((a) => !assignmentDone(a, rows));
+  const weekendOff = user.theme?.weekendOff ?? true;
+  const streak = activityStreak(rows, { weekendOff });
+  const streakTip = [
+    streak.activeToday ? 'Өнөөдөр хичээлласан ✓' : streak.count ? 'Өнөөдөр хичээллээд цуваагаа үргэлжлүүлээрэй!' : 'Өнөөдөр хичээллээд цуваагаа эхлүүлээрэй!',
+    streak.shieldUsed ? '🛡️ Энэ долоо хоногийн хамгаалалтыг ашигласан' : '🛡️ Хамгаалалт бэлэн: долоо хоногт 1 өдөр алгасахад цуваа тасрахгүй',
+    weekendOff ? 'Бямба, Ням гарагийг тоолохгүй (Тохиргооноос өөрчилнө)' : '',
+  ].filter(Boolean).join('\n');
 
   return (
     <div className="stack">
@@ -49,6 +57,11 @@ export default function StudentHome() {
               <p className="muted small m0">Сайн уу, {user.first_name}!</p>
               <h1 className="m0">{lv.name}</h1>
               <p className="m0"><b className="hero-points">{pts}</b> оноо</p>
+            </div>
+            <div className={`streak-pill ${streak.activeToday ? 'lit' : ''}`} title={streakTip} aria-label={`Өдөр дараалан: ${streak.count}. ${streakTip}`}>
+              <span className="streak-num"><span aria-hidden="true">🔥</span> {streak.count} өдөр</span>
+              <span className="streak-sub">{streak.activeToday ? 'өнөөдөр ✓' : 'өнөөдөр хүлээж байна'}</span>
+              <span className="streak-sub">🛡️ {streak.shieldUsed ? 'ашигласан' : 'бэлэн'}</span>
             </div>
           </div>
           <div className="hero-side">

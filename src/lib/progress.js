@@ -102,3 +102,17 @@ export function nextStep({ rows, grade, custom = [], uid, active = true }) {
 const celebKey = (uid) => `tuuh6-celebrated:${uid}`;
 export const celebrated = (uid) => read(celebKey(uid));
 export const saveCelebrated = (uid, v) => write(celebKey(uid), v);
+
+// ---------- 🏺 Миний музей: картуудыг уншиж, сонгох тестэд 70%+ авбал олдвор нээгдэнэ ----------
+export const ARTIFACT_PCT = 70;
+export function artifactUnlocked(b = {}, games = []) {
+  if (!b.lesson) return false;
+  return games.includes('mcq') ? (b.mcq ?? -1) >= ARTIFACT_PCT : true;
+}
+// [{ topic, artifact, unlocked }] — хичээлийн дарааллаар
+export function museum(rows, custom = []) {
+  const best = bestByTopic(rows);
+  return allTopics(6)
+    .filter((t) => t.artifact)
+    .map((t) => ({ topic: t, artifact: t.artifact, unlocked: artifactUnlocked(best[t.id], topicGames(t, custom)) }));
+}

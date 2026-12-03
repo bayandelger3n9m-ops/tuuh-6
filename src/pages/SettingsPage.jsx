@@ -22,7 +22,9 @@ export default function SettingsPage() {
   };
   async function saveTheme() {
     try {
-      setUser(await api.updateMyProfile({ theme }));
+      // Зөвхөн харагдах байдлын талбаруудыг шинэчилнэ (weekendOff гэх мэт бусад тохиргоо хэвээр үлдэнэ)
+      const { primary, mode, font } = theme;
+      setUser(await api.updateMyProfile({ theme: { ...(user.theme || {}), primary, mode, font } }));
       setMsg('Хадгаллаа ✓');
     } catch (e) {
       setErr(e.message);
@@ -69,8 +71,41 @@ export default function SettingsPage() {
         </div>
         {err && <p className="error">{err}</p>}
       </section>
+      {user.role !== 'teacher' && <StreakCard />}
       <PasswordCard />
     </div>
+  );
+}
+
+function StreakCard() {
+  const { user, setUser } = useAuth();
+  const on = user.theme?.weekendOff ?? true;
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function toggle(v) {
+    setBusy(true);
+    setErr('');
+    try {
+      setUser(await api.updateMyProfile({ theme: { ...(user.theme || {}), weekendOff: v } }));
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="card">
+      <h2>🔥 Өдөр дараалан</h2>
+      <label className="check-row">
+        <input type="checkbox" checked={on} disabled={busy} onChange={(e) => toggle(e.target.checked)} />
+        <span>
+          Амралтын өдрүүдийг (Бя, Ня) тоолохгүй
+          <span className="muted small d-block">Асаалттай үед Бямба, Ням гарагт хичээллээгүй ч цуваа тасрахгүй. Хичээлсэн бол нэмэгдэнэ.</span>
+        </span>
+      </label>
+      <p className="muted small m0">🛡️ Долоо хоног бүр нэг өдөр алгасахад хамгаалалт автоматаар ажиллаж, цуваа тасрахгүй.</p>
+      {err && <p className="error">{err}</p>}
+    </section>
   );
 }
 
