@@ -1,4 +1,5 @@
-// 6-р анги — "Түүх VI". Агуулгыг багшийн хичээлийн слайд (6 ТҮҮХ хавтас)-аас гаргав.
+// 6-р анги — "Түүх VI". I–II бүлгийг багшийн слайд (6 ТҮҮХ хавтас)-аас, II бүлгийн 2-р хичээл, III–V бүлгийг
+// сурах бичгээс (06_tuukh.pdf) гаргав. III–V бүлэг тусдаа файлд: grade6-ch3.js, grade6-ch4.js, grade6-ch5.js.
 //
 // Сэдэв бүр:
 //   cards     — богино хичээлийн картууд: { emoji, title, text }
@@ -8,6 +9,8 @@
 // match, order заавал биш — байхгүй бол тухайн тоглоом харагдахгүй.
 
 import { ch3 } from './grade6-ch3.js';
+import { ch4 } from './grade6-ch4.js';
+import { ch5 } from './grade6-ch5.js';
 
 export const grade6 = {
   grade: 6,
@@ -292,5 +295,7 @@ export const grade6 = {
       ],
     },
     ch3,
+    ch4,
+    ch5,
   ],
 };

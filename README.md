@@ -28,7 +28,7 @@ npm run build      # dist/ хавтсанд бэлтгэнэ
 
 ## Агуулга нэмэх
 
-Бүх хичээл `src/content/grade6.js` файлд байна. Сэдэв бүр:
+Сурах бичгийн 5 бүлэг бүгд орсон (22 сэдэв). I–II бүлэг `src/content/grade6.js`-д, III–V бүлэг `src/content/grade6-ch3.js`, `grade6-ch4.js`, `grade6-ch5.js`-д байна (`grade6.js` тэднийг импортолно). Сэдэв бүр:
 
 | Талбар | Юу байна |
 |---|---|
