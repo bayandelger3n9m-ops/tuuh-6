@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../lib/auth.jsx';
-import { DEMO, DEMO_TEACHER_CODE } from '../lib/api.js';
+import { DEMO, DEMO_LOGINS, DEMO_TEACHER_CODE, resetDemo } from '../lib/api.js';
 import { SECTIONS, classLabel } from '../lib/sections.js';
 import { LOGIN_TITLE, LOGO, REGISTER_TITLE, SLOGAN, TAGLINE } from '../brand.js';
 
@@ -39,6 +39,31 @@ export default function AuthPage() {
     setInfo('');
   };
 
+  // 🧪 Туршилтын сайт: нэг даралтаар багш/сурагчаар нэвтрэх
+  async function tryAs(role) {
+    setErr('');
+    setInfo('');
+    setBusy(true);
+    try {
+      try {
+        await signIn(DEMO_LOGINS[role], DEMO_LOGINS.password);
+      } catch {
+        resetDemo(); // хуучин демо өгөгдөлд туршилтын хаяг байхгүй бол жишээ өгөгдлөөр шинэчилнэ
+        await signIn(DEMO_LOGINS[role], DEMO_LOGINS.password);
+      }
+    } catch (x) {
+      setErr(x.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function reset() {
+    if (!confirm('Туршилтын бүх өөрчлөлт арилж, жишээ өгөгдөл анхны байдалдаа орно. Үргэлжлүүлэх үү?')) return;
+    resetDemo();
+    setErr('');
+    setInfo('Туршилт анхны байдалдаа орлоо.');
+  }
+
   function forgot() {
     setErr('');
     setInfo('Нууц үгээ шинэчлүүлэхийн тулд багшдаа хандана уу.');
@@ -76,6 +101,21 @@ export default function AuthPage() {
           {isLogin && <p className="auth-slogan">{SLOGAN}</p>}
           {isLogin && <p className="muted small">{TAGLINE}</p>}
         </div>
+        {DEMO && isLogin && (
+          <section className="demo-try" aria-labelledby="demo-try-h">
+            <h2 id="demo-try-h">🧪 Туршилтын хувилбар</h2>
+            <p className="small m0">Бүртгүүлэх шаардлагагүй. Сурагчид, оноо бүгд зохиомол бөгөөд таны хийсэн өөрчлөлт зөвхөн энэ хөтөч дээр хадгалагдана.</p>
+            <div className="demo-try-btns">
+              <button type="button" className="primary" onClick={() => tryAs('teacher')} disabled={busy}>
+                <span aria-hidden="true">👩‍🏫</span> Багшаар туршиж үзэх
+              </button>
+              <button type="button" className="primary alt" onClick={() => tryAs('student')} disabled={busy}>
+                <span aria-hidden="true">🧒</span> Сурагчаар туршиж үзэх
+              </button>
+            </div>
+            <button type="button" className="link small" onClick={reset} disabled={busy}>↺ Туршилтыг анхны байдалд оруулах</button>
+          </section>
+        )}
         <form onSubmit={submit} className="form">
           {!isLogin && (
             <>

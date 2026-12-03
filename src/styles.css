@@ -107,6 +107,15 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .who { display: flex; align-items: center; gap: 0.5rem; }
 .who small { color: var(--muted); }
 .demo-banner { background: #fff4d6; color: #6b4e00; padding: 0.4rem 1rem; font-size: 0.85rem; text-align: center; }
+.demo-banner .link { color: inherit; font-weight: 700; text-decoration: underline; font-size: inherit; }
+/* 🧪 Туршилтын сайт: нэвтрэх хуудсан дахь нэг даралтын товчнууд */
+.demo-try { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1rem; margin-bottom: 1rem; border: 1.5px dashed #e0b84a; border-radius: 12px; background: #fff8e6; color: #4d3a00; text-align: center; }
+.demo-try h2 { margin: 0; font-size: 1.1rem; }
+.demo-try-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.demo-try-btns button { justify-content: center; min-height: 52px; font-size: 1rem; font-weight: 700; }
+.demo-try-btns .alt { background: #2e7d5b; border-color: #2e7d5b; }
+.demo-try .link { align-self: center; color: #6b4e00; }
+@media (max-width: 420px) { .demo-try-btns { grid-template-columns: 1fr; } }
 .main { max-width: 1080px; margin: 0 auto; padding: 1.25rem 16px 4rem; }
 .stack { display: flex; flex-direction: column; gap: 1rem; }
 .narrow { max-width: 760px; margin: 0 auto; }
